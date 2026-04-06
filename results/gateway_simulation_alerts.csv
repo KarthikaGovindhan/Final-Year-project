@@ -1,0 +1,11 @@
+Connection_ID,Prediction,Confidence,Actual,Correct,Latency_ms,Top_Feature,SHAP_Value
+1,MALWARE,0.9999,MALWARE,True,0.671,id.resp_p,3.4796
+2,MALWARE,0.9997,MALWARE,True,2.546,id.resp_p,2.9527
+3,Benign,0.0142,Benign,True,34.575,id.resp_p,-5.6545
+4,Benign,0.0001,Benign,True,0.0,id.resp_p,-5.4703
+5,MALWARE,0.9947,MALWARE,True,0.0,id.resp_p,5.8321
+6,MALWARE,0.9993,MALWARE,True,1.273,duration,3.5127
+7,MALWARE,0.9999,MALWARE,True,0.0,id.resp_p,3.4313
+8,MALWARE,0.9997,MALWARE,True,3.892,orig_ip_bytes,2.6122
+9,MALWARE,0.995,MALWARE,True,0.65,id.resp_p,3.9473
+10,Benign,0.1441,Benign,True,3.505,orig_ip_bytes,-1.8674

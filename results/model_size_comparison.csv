@@ -1,0 +1,4 @@
+Model,Size (KB),F1
+Full CNN,156.4,0.8691
+Quantized CNN,21.3,0.3894
+LightGBM (Ours),693.4,0.8691

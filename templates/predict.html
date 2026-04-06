@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Live Predict - IoT Malware</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Segoe UI', sans-serif; background: #0f172a; color: #e2e8f0; }
+  nav {
+    background: #1e293b; padding: 14px 30px;
+    display: flex; justify-content: space-between; align-items: center;
+    border-bottom: 2px solid #3b82f6; position: sticky; top: 0; z-index: 99;
+  }
+  nav h1 { color: #3b82f6; font-size: 1.3rem; }
+  nav a { color: #94a3b8; text-decoration: none; margin-left: 22px; }
+  nav a:hover, nav a.on { color: #3b82f6; font-weight: 600; }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 28px 18px; }
+  .page-title { text-align: center; margin-bottom: 24px; }
+  .page-title h2 { font-size: 1.7rem; margin-bottom: 7px; }
+  .page-title p  { color: #94a3b8; }
+  .card { background: #1e293b; border-radius: 12px; padding: 24px; border: 1px solid #334155; margin-bottom: 22px; }
+  .card h3 { color: #3b82f6; font-size: 1rem; margin-bottom: 18px; }
+  .sample-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .sample-row span { color: #94a3b8; font-size: .88rem; }
+  .sbtn { padding: 7px 16px; border-radius: 7px; cursor: pointer; font-size: .83rem; font-weight: 600; border: 1px solid; }
+  .sbtn-mal { background: #450a0a; color: #fca5a5; border-color: #ef4444; }
+  .sbtn-ben { background: #052e16; color: #86efac; border-color: #22c55e; }
+  .result-mal { background: linear-gradient(135deg,#450a0a,#1e293b); border: 2px solid #ef4444; border-radius: 14px; padding: 24px; margin-bottom: 22px; }
+  .result-ben { background: linear-gradient(135deg,#052e16,#1e293b); border: 2px solid #22c55e; border-radius: 14px; padding: 24px; margin-bottom: 22px; }
+  .result-header { display: flex; align-items: center; gap: 14px; margin-bottom: 20px; }
+  .result-icon  { font-size: 2.8rem; }
+  .result-label { font-size: 1.9rem; font-weight: 700; }
+  .result-conf  { color: #94a3b8; margin-top: 4px; }
+  .shap-title { color: #94a3b8; font-size: .88rem; margin-bottom: 12px; }
+  .shap-row   { display: flex; align-items: center; gap: 10px; margin-bottom: 9px; }
+  .shap-name  { width: 120px; text-align: right; font-size: .82rem; }
+  .shap-bg    { flex: 1; background: #0f172a; border-radius: 4px; height: 16px; overflow: hidden; }
+  .shap-fill  { height: 100%; border-radius: 4px; }
+  .shap-val   { width: 80px; font-size: .78rem; color: #94a3b8; }
+  .form-grid  { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px; }
+  .fg { display: flex; flex-direction: column; gap: 5px; }
+  .fg label { color: #94a3b8; font-size: .82rem; font-weight: 600; }
+  .fg input {
+    background: #0f172a; border: 1px solid #334155; border-radius: 7px;
+    padding: 9px 12px; color: #e2e8f0; font-size: .92rem; outline: none; transition: border-color .2s;
+  }
+  .fg input:focus { border-color: #3b82f6; }
+  .btn-row { display: flex; gap: 12px; }
+  .btn-detect { background: linear-gradient(135deg,#3b82f6,#6366f1); color:#fff; padding:11px 28px; border:none; border-radius:9px; font-size:.97rem; font-weight:600; cursor:pointer; }
+  .btn-clear  { background:#334155; color:#94a3b8; padding:11px 22px; border:none; border-radius:9px; font-size:.97rem; cursor:pointer; }
+  @media (max-width: 600px) { .form-grid { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<nav>
+  <h1>🛡️ IoT Malware Detection</h1>
+  <div><a href="/">Dashboard</a><a href="/predict" class="on">Live Predict</a></div>
+</nav>
+<div class="wrap">
+  <div class="page-title">
+    <h2>🔍 Live Malware Detection</h2>
+    <p>Enter network connection features to detect malware in real-time</p>
+  </div>
+  <div class="card">
+    <div class="sample-row">
+      <span>⚡ Quick Test:</span>
+      <button class="sbtn sbtn-mal" onclick="loadSample('mal')">🔴 Load Malware Sample</button>
+      <button class="sbtn sbtn-ben" onclick="loadSample('ben')">🟢 Load Benign Sample</button>
+    </div>
+  </div>
+  {% if result %}
+    {% if result.get('error') %}
+    <div style="background:#1e293b;border:1px solid #f97316;border-radius:12px;padding:20px;margin-bottom:22px">
+      <p style="color:#f97316">⚠️ Error:</p>
+      <pre style="color:#94a3b8;font-size:.8rem;margin-top:8px;overflow-x:auto">{{ result.error }}</pre>
+    </div>
+    {% else %}
+    <div class="{{ 'result-mal' if result.is_mal else 'result-ben' }}">
+      <div class="result-header">
+        <div class="result-icon">{{ '🚨' if result.is_mal else '✅' }}</div>
+        <div>
+          <div class="result-label" style="color:{{ '#ef4444' if result.is_mal else '#22c55e' }}">{{ result.label }}</div>
+          <div class="result-conf">Confidence: <strong>{{ result.conf }}%</strong> &nbsp;|&nbsp; Threshold: {{ threshold }}</div>
+        </div>
+      </div>
+      <div class="shap-title">🔍 Top features driving this decision (SHAP):</div>
+      {% for f in result.top5 %}
+      <div class="shap-row">
+        <div class="shap-name">{{ f.feat }}</div>
+        <div class="shap-bg">
+          <div class="shap-fill" style="width:{{ f.pct }}%;background:{{ '#ef4444' if f.val > 0 else '#22c55e' }}"></div>
+        </div>
+        <div class="shap-val">{{ f.val }} <span style="color:{{ '#ef4444' if f.val > 0 else '#22c55e' }}">{{ '↑' if f.val > 0 else '↓' }}</span></div>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+  {% endif %}
+  <div class="card">
+    <h3>📡 Network Connection Features</h3>
+    <form method="POST" action="/predict">
+      <div class="form-grid">
+        <div class="fg"><label>Source Port (id.orig_p)</label><input id="id_orig_p" name="id_orig_p" type="text" value="{{ form_vals.get('id_orig_p','') }}" placeholder="e.g. 54321"></div>
+        <div class="fg"><label>Dest Port (id.resp_p) ⭐</label><input id="id_resp_p" name="id_resp_p" type="text" value="{{ form_vals.get('id_resp_p','') }}" placeholder="e.g. 23"></div>
+        <div class="fg"><label>Duration (seconds) ⭐</label><input id="duration" name="duration" type="text" step="0.0001" value="{{ form_vals.get('duration','') }}" placeholder="e.g. 0.003"></div>
+        <div class="fg"><label>Orig Bytes</label><input id="orig_bytes" name="orig_bytes" type="text" value="{{ form_vals.get('orig_bytes','') }}" placeholder="e.g. 40"></div>
+        <div class="fg"><label>Resp Bytes</label><input id="resp_bytes" name="resp_bytes" type="text" value="{{ form_vals.get('resp_bytes','') }}" placeholder="e.g. 0"></div>
+        <div class="fg"><label>Orig Packets ⭐</label><input id="orig_pkts" name="orig_pkts" type="text" value="{{ form_vals.get('orig_pkts','') }}" placeholder="e.g. 1"></div>
+        <div class="fg"><label>Resp Packets</label><input id="resp_pkts" name="resp_pkts" type="text" value="{{ form_vals.get('resp_pkts','') }}" placeholder="e.g. 0"></div>
+        <div class="fg"><label>Orig IP Bytes ⭐</label><input id="orig_ip_bytes" name="orig_ip_bytes" type="text" value="{{ form_vals.get('orig_ip_bytes','') }}" placeholder="e.g. 40"></div>
+        <div class="fg"><label>Resp IP Bytes</label><input id="resp_ip_bytes" name="resp_ip_bytes" type="text" value="{{ form_vals.get('resp_ip_bytes','') }}" placeholder="e.g. 0"></div>
+        <div class="fg"><label>Missed Bytes</label><input id="missed_bytes" name="missed_bytes" type="text" value="{{ form_vals.get('missed_bytes','') }}" placeholder="e.g. 0"></div>
+      </div>
+      <div class="btn-row">
+        <button type="submit" class="btn-detect">🔍 Detect Malware</button>
+        <button type="button" class="btn-clear" onclick="clearForm()">🗑️ Clear</button>
+      </div>
+    </form>
+  </div>
+</div>
+<script>
+var samples = {
+  mal: {id_orig_p:54231,id_resp_p:23,duration:0.003,orig_bytes:40,resp_bytes:0,orig_pkts:1,resp_pkts:0,orig_ip_bytes:40,resp_ip_bytes:0,missed_bytes:0},
+  ben: {id_orig_p:-0.09998, id_resp_p:-0.493503, duration:0.000871,
+      orig_bytes:-0.004268, resp_bytes:-0.023628, orig_pkts:-0.005914,
+      resp_pkts:-0.011982, orig_ip_bytes:-0.006738, resp_ip_bytes:-0.024062,
+      missed_bytes:-0.009158}
+};
+function loadSample(t) {
+  var s = samples[t];
+  for (var k in s) { var el = document.getElementById(k); if(el) el.value = s[k]; }
+}
+function clearForm() {
+  document.querySelectorAll('input').forEach(function(i){ i.value=''; });
+}
+</script>
+</body>
+</html>

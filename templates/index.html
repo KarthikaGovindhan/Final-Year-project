@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IoT Malware Detection Dashboard</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Segoe UI', sans-serif; background: #0f172a; color: #e2e8f0; }
+  nav {
+    background: #1e293b; padding: 14px 30px;
+    display: flex; justify-content: space-between; align-items: center;
+    border-bottom: 2px solid #3b82f6; position: sticky; top: 0; z-index: 99;
+  }
+  nav h1 { color: #3b82f6; font-size: 1.3rem; }
+  nav a { color: #94a3b8; text-decoration: none; margin-left: 22px; }
+  nav a:hover, nav a.on { color: #3b82f6; font-weight: 600; }
+  .wrap { max-width: 1380px; margin: 0 auto; padding: 28px 18px; }
+  .hero {
+    background: #1e293b; border-radius: 14px; border: 1px solid #334155;
+    text-align: center; padding: 40px 20px; margin-bottom: 28px;
+  }
+  .hero h2 { font-size: 1.8rem; color: #f1f5f9; margin-bottom: 10px; }
+  .hero p  { color: #94a3b8; margin-bottom: 18px; }
+  .badge {
+    display: inline-block; background: #1d4ed8; color: #bfdbfe;
+    padding: 5px 14px; border-radius: 20px; font-size: .8rem; margin: 3px;
+  }
+  .btn-live {
+    display: inline-block; margin-top: 16px;
+    background: linear-gradient(135deg, #3b82f6, #6366f1);
+    color: #fff; padding: 12px 28px; border-radius: 10px;
+    text-decoration: none; font-weight: 600;
+  }
+  .stats {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 18px; margin-bottom: 26px;
+  }
+  .sc { background: #1e293b; border-radius: 11px; padding: 22px; text-align: center; border: 1px solid #334155; }
+  .sv { font-size: 1.8rem; font-weight: 700; margin-bottom: 6px; }
+  .sl { color: #94a3b8; font-size: .85rem; }
+  .g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; margin-bottom: 22px; }
+  .card { background: #1e293b; border-radius: 11px; padding: 22px; border: 1px solid #334155; margin-bottom: 22px; }
+  .card h3 { font-size: 1rem; color: #f1f5f9; margin-bottom: 18px; padding-bottom: 10px; border-bottom: 1px solid #334155; }
+  .tscroll { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: .85rem; }
+  th { background: #0f172a; color: #94a3b8; padding: 10px 13px; text-align: left; white-space: nowrap; }
+  td { padding: 10px 13px; border-bottom: 1px solid #334155; white-space: nowrap; }
+  tr:hover td { background: #1a2a40; }
+  .best td { color: #60a5fa; font-weight: 700; }
+  footer { text-align: center; padding: 22px; color: #475569; border-top: 1px solid #334155; margin-top: 10px; font-size: .87rem; }
+  @media (max-width: 700px) { .g2 { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<nav>
+  <h1>🛡️ IoT Malware Detection</h1>
+  <div><a href="/" class="on">Dashboard</a><a href="/predict">Live Predict</a></div>
+</nav>
+<div class="wrap">
+  <div class="hero">
+    <h2>🔐 Lightweight Explainable IoT Malware Detection</h2>
+    <p>Network-based malware detection using LightGBM + SHAP for Edge IoT Deployments</p>
+    <span class="badge">LightGBM</span>
+    <span class="badge">SHAP XAI</span>
+    <span class="badge">1D CNN</span>
+    <span class="badge">CTU-IoT Dataset</span>
+    <span class="badge">F1: 98.79%</span>
+    <br><a href="/predict" class="btn-live">🔍 Try Live Detection →</a>
+  </div>
+  <div class="stats">
+    <div class="sc"><div class="sv" style="color:#3b82f6">{{ stats.accuracy }}</div><div class="sl">📊 Accuracy</div></div>
+    <div class="sc"><div class="sv" style="color:#22c55e">{{ stats.f1 }}</div><div class="sl">🎯 F1 Score</div></div>
+    <div class="sc"><div class="sv" style="color:#a855f7">{{ stats.pr_auc }}</div><div class="sl">📈 PR-AUC</div></div>
+    <div class="sc"><div class="sv" style="color:#f97316">{{ stats.latency }}</div><div class="sl">⚡ Latency</div></div>
+  </div>
+  <div class="g2">
+    <div class="card"><h3>📊 F1 Score Comparison</h3><canvas id="c1" height="260"></canvas></div>
+    <div class="card"><h3>🔍 SHAP Feature Importance</h3><canvas id="c2" height="260"></canvas></div>
+  </div>
+  <div class="g2">
+    <div class="card"><h3>📈 PR-AUC Comparison</h3><canvas id="c3" height="260"></canvas></div>
+    <div class="card"><h3>🎯 ROC-AUC Comparison</h3><canvas id="c4" height="260"></canvas></div>
+  </div>
+  <div class="card">
+    <h3>📋 Model Comparison Table</h3>
+    <div class="tscroll">
+      <table>
+        <thead><tr>{% for c in cols %}<th>{{ c }}</th>{% endfor %}</tr></thead>
+        <tbody>
+          {% for row in rows %}
+          <tr {% if loop.first %}class="best"{% endif %}>
+            {% for c in cols %}<td>{{ row[c] }}</td>{% endfor %}
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% if abl_rows %}
+  <div class="card">
+    <h3>🔬 Ablation Study</h3>
+    <div class="tscroll">
+      <table>
+        <thead><tr>{% for c in abl_cols %}<th>{{ c }}</th>{% endfor %}</tr></thead>
+        <tbody>
+          {% for row in abl_rows %}
+          <tr {% if loop.first %}class="best"{% endif %}>
+            {% for c in abl_cols %}<td>{{ row[c] }}</td>{% endfor %}
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% endif %}
+</div>
+<footer>🛡️ IoT Malware Detection | Lightweight Explainable ML | Annamalai University</footer>
+<script>
+  var names = {{ names | tojson }};
+  var f1s   = {{ f1s | tojson }};
+  var prs   = {{ prs | tojson }};
+  var rocs  = {{ rocs | tojson }};
+  var shf   = {{ shfeats | tojson }};
+  var shv   = {{ shvals | tojson }};
+  var xA = { ticks:{color:'#94a3b8',font:{size:9}}, grid:{color:'#1e293b'} };
+  var yA = { ticks:{color:'#94a3b8'}, grid:{color:'#334155'} };
+  var yP = { ...yA, min:0, max:1 };
+  function bc(arr,col){ return arr.map((_,i)=> i===0 ? col : '#334155'); }
+  new Chart('c1', {type:'bar', data:{labels:names, datasets:[{data:f1s, backgroundColor:bc(names,'#3b82f6'), borderRadius:5}]}, options:{plugins:{legend:{display:false}}, scales:{x:xA, y:yP}}});
+  new Chart('c2', {type:'bar', data:{labels:shf, datasets:[{data:shv, backgroundColor:'#6366f1', borderRadius:4}]}, options:{indexAxis:'y', plugins:{legend:{display:false}}, scales:{x:yA, y:{ticks:{color:'#94a3b8',font:{size:10}},grid:{color:'#1e293b'}}}}});
+  new Chart('c3', {type:'bar', data:{labels:names, datasets:[{data:prs, backgroundColor:bc(names,'#22c55e'), borderRadius:5}]}, options:{plugins:{legend:{display:false}}, scales:{x:xA, y:yP}}});
+  new Chart('c4', {type:'bar', data:{labels:names, datasets:[{data:rocs, backgroundColor:bc(names,'#a855f7'), borderRadius:5}]}, options:{plugins:{legend:{display:false}}, scales:{x:xA, y:yP}}});
+</script>
+</body>
+</html>

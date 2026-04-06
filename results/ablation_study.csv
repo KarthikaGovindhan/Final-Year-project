@@ -1,0 +1,5 @@
+Variant,Malware Recall,Malware F1,PR-AUC,Inf Latency(ms)
+Full Pipeline,0.977,0.988,0.999,0.02
+Without Imbalance Handling,0.976,0.988,0.999,0.02
+Default Threshold (0.5),0.976,0.988,0.999,0.02
+Without Feature Selection,0.977,0.988,0.999,0.02
