@@ -1,11 +1,3 @@
-Feature,Mean |SHAP Value|,Security Interpretation,Operational Use
-id.resp_p,2.2082,"Destination port reveals service targeted — malware targets specific ports (SSH, Telnet, HTTP)",Flag and investigate
-duration,1.8369,Very short or very long connections indicate scanning or C&C beaconing behavior,Flag and investigate
-orig_pkts,1.618,High packet count from source indicates port scanning or DDoS flooding,Flag and investigate
-orig_ip_bytes,1.3108,Large byte volume from source suggests data exfiltration or attack traffic,Monitor and correlate
-id.orig_p,0.8997,Source port patterns reveal automated malware behavior vs human browsing,Monitor and correlate
-orig_bytes,0.325,Payload size from source — malware often sends small repeated packets,Monitor and correlate
-resp_ip_bytes,0.2032,Response byte volume — low response may indicate refused/failed connections,Monitor and correlate
-resp_pkts,0.03,Low response packet count suggests target did not respond (port scan behavior),Monitor and correlate
-resp_bytes,0.0281,Small or zero response bytes indicate failed connections or blocked traffic,Monitor and correlate
-missed_bytes,0.0,Missed bytes indicate packet loss or network anomalies during capture,Monitor and correlate
+version https://git-lfs.github.com/spec/v1
+oid sha256:f08d91dc0b508ba9d79edbd9c82f82c18ade9a8a6d8e2f84533da7062d06b019
+size 1242

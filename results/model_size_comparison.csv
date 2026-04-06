@@ -1,4 +1,3 @@
-Model,Size (KB),F1
-Full CNN,156.4,0.8691
-Quantized CNN,21.3,0.3894
-LightGBM (Ours),693.4,0.8691
+version https://git-lfs.github.com/spec/v1
+oid sha256:0a5a0f3c86923344a2fbce63084fd3bab94eb0cca300af1e8d7bdbef12a52803
+size 100

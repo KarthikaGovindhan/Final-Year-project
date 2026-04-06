@@ -1,5 +1,3 @@
-Batch Size,Total Time (ms),ms/sample,Throughput (conn/s)
-100,7.21,0.072,13876
-500,0.0,0.0,5000000
-1000,0.0,0.0,10000000
-5000,9.76,0.002,512163
+version https://git-lfs.github.com/spec/v1
+oid sha256:423f0a9484b957ec5e372c05f600cb405152beaf75454bc9e620616d56d419dc
+size 148
